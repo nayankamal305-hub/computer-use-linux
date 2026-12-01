@@ -1,9 +1,12 @@
+import contextlib
+import io
 import sys
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "adapters" / "cli"))
+sys.path.insert(0, str(ROOT / "core"))
 
 import agent_loop
 
@@ -32,6 +35,18 @@ DONE: clicked submit
         self.assertTrue(trimmed[3].startswith("(önceki 2 girdi atlandı)"))
         self.assertTrue(trimmed[4].endswith("(kısaltıldı)"))
 
+
+
+class TestAgentLoopVersionFlag(unittest.TestCase):
+    def test_version_flag_outputs_package_version(self):
+        from computer_use_linux import __version__
+        for flag in ("-V", "--version"):
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                with self.assertRaises(SystemExit) as cm:
+                    agent_loop.main([flag])
+            self.assertEqual(cm.exception.code, 0)
+            self.assertTrue(buf.getvalue().strip().endswith(f" {__version__}"))
 
 if __name__ == "__main__":
     unittest.main()

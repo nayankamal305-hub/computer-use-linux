@@ -2,7 +2,9 @@
 """Offline unit tests for the MCP adapter (adapters/mcp/server.py)."""
 from __future__ import annotations
 
+import contextlib
 import importlib.util
+import io
 import json
 import os
 import sys
@@ -218,6 +220,27 @@ class TestMcpServer(unittest.TestCase):
             self.assertEqual(batch_res["steps"][0]["result"], True)
             fake_nr.move.assert_called_with(15, 25)
 
+
+
+class TestMcpVersionFlag(unittest.TestCase):
+    def test_version_flag_prints_and_does_not_start_server(self):
+        from computer_use_linux import __version__
+        for flag in ("-V", "--version"):
+            buf = io.StringIO()
+            with mock.patch.object(sys, "argv", ["computer-use-linux-mcp", flag]), \
+                    mock.patch.object(mcp_server.mcp, "run") as run_mock, \
+                    contextlib.redirect_stdout(buf):
+                mcp_server.main()
+            run_mock.assert_not_called()
+            self.assertEqual(buf.getvalue().strip(), f"computer-use-linux-mcp {__version__}")
+
+    def test_no_args_still_starts_stdio_server(self):
+        with mock.patch.object(sys, "argv", ["computer-use-linux-mcp"]), \
+                mock.patch.object(mcp_server.mcp, "run") as run_mock, \
+                mock.patch.object(mcp_server, "_recover_session_env") as recover_mock:
+            mcp_server.main()
+        recover_mock.assert_called_once_with()
+        run_mock.assert_called_once_with(transport="stdio")
 
 if __name__ == "__main__":
     unittest.main()

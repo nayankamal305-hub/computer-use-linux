@@ -703,6 +703,10 @@ def _recover_session_env() -> None:
 
 
 def main() -> None:
+    if any(a in ("-V", "--version") for a in sys.argv[1:]):
+        from computer_use_linux import __version__
+        print(f"computer-use-linux-mcp {__version__}")
+        return
     _recover_session_env()
     mcp.run(transport="stdio")
 

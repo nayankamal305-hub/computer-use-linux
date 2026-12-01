@@ -414,7 +414,9 @@ FROM_SHOT_DEFAULT = os.environ.get("CUL_HTTP_FROM_SHOT", "0") == "1"
 
 def main(argv=None) -> int:
     global TOKEN, FROM_SHOT_DEFAULT
+    from computer_use_linux import __version__
     p = argparse.ArgumentParser(description="Computer Use Linux HTTP adaptörü")
+    p.add_argument("-V", "--version", action="version", version=f"%(prog)s {__version__}")
     p.add_argument("--host", default="127.0.0.1")
     p.add_argument("--port", type=int, default=8788)
     p.add_argument("--token", default=os.environ.get("CUL_TOKEN"),
